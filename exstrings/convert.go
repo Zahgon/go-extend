@@ -3,8 +3,6 @@
 
 package exstrings
 
-import "unsafe"
-
 /*
 UnsafeToBytes 把 string 转换为 []byte 没有多余的内存开销。
 
@@ -41,20 +39,13 @@ UnsafeToBytes 把 string 转换为 []byte 没有多余的内存开销。
 
 使用该函数要明确两个事情：
 
-	- 确定字符串是否是字面量，或者内存被分配在只读空间上。
-	- 确保访问该函数结果的函数是否会按照你的意愿访问或修改数据。
+  - 确定字符串是否是字面量，或者内存被分配在只读空间上。
+  - 确保访问该函数结果的函数是否会按照你的意愿访问或修改数据。
 
 我公开该函数经过很多思考，虽然它很危险，但是有时间却很有用，如果我们需要大批量转换字符串的大小写，而且不再需要原字符串，我们可以原地安全的修改字符串。
 当然还有更多的使用方法，可以极大的提升我们程序的性能。
 */
-func UnsafeToBytes(s string) []byte {
-	return *(*[]byte)(unsafe.Pointer(
-		&struct {
-			string
-			Cap int
-		}{s, len(s)},
-	))
-}
+func UnsafeToBytes(s string) []byte { _ = "STUB: not implemented"; return nil }
 
 /*
 Bytes 把字符串转换成 []byte 类型，和 []byte(s) 操作结果一致，但是效率更高。
@@ -65,8 +56,4 @@ Bytes 把字符串转换成 []byte 类型，和 []byte(s) 操作结果一致，�
 	BenchmarkStandardLibraryStringToBytes-8         18584335                58.4 ns/op           192 B/op          1 allocs/op
 	BenchmarkExstringsStringToBytes-8               23752122                50.1 ns/op           192 B/op          1 allocs/op
 */
-func Bytes(s string) []byte {
-	buf := make([]byte, len(s))
-	copy(buf, s)
-	return buf
-}
+func Bytes(s string) []byte { _ = "STUB: not implemented"; return nil }

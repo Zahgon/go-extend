@@ -4,20 +4,8 @@
 package expprof
 
 import (
-	"bufio"
-	"bytes"
-	"fmt"
 	"html/template"
-	"io"
-	"log"
 	"net/http"
-	"os"
-	"runtime"
-	"runtime/pprof"
-	"runtime/trace"
-	"sort"
-	"strconv"
-	"strings"
 	"time"
 )
 
@@ -27,187 +15,60 @@ var (
 )
 
 // ServeHTTP http.HandlerFunc 接口
-func ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	var name string
-	if strings.HasPrefix(r.URL.Path, RoutePrefix) {
-		name = strings.TrimLeft(strings.TrimPrefix(r.URL.Path, RoutePrefix), "/")
-	}
-
-	var handleFunc http.HandlerFunc
-	switch name {
-	case "cmdline":
-		handleFunc = cmdline
-	case "profile":
-		handleFunc = profile
-	case "symbol":
-		handleFunc = symbol
-	case "trace":
-		handleFunc = tracer
-	default:
-		handleFunc = index
-	}
-
-	handleFunc(w, r)
-}
+func ServeHTTP(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
 // cmdline responds with the running program's
 // command line, with arguments separated by NUL bytes.
-func cmdline(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	fmt.Fprintf(w, strings.Join(os.Args, "\x00"))
-}
+func cmdline(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-func sleep(w http.ResponseWriter, d time.Duration) {
-	var clientGone <-chan bool
-	if cn, ok := w.(http.CloseNotifier); ok {
-		clientGone = cn.CloseNotify()
-	}
-	select {
-	case <-time.After(d):
-	case <-clientGone:
-	}
-}
+func sleep(w http.ResponseWriter, d time.Duration) { _ = "STUB: not implemented"; return }
 
 func durationExceedsWriteTimeout(r *http.Request, seconds float64) bool {
-	srv, ok := r.Context().Value(http.ServerContextKey).(*http.Server)
-	return ok && srv.WriteTimeout != 0 && seconds >= srv.WriteTimeout.Seconds()
+	_ = "STUB: not implemented"
+	return false
 }
 
-func serveError(w http.ResponseWriter, status int, txt string) {
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("X-Go-Pprof", "1")
-	w.Header().Del("Content-Disposition")
-	w.WriteHeader(status)
-	fmt.Fprintln(w, txt)
-}
+func serveError(w http.ResponseWriter, status int, txt string) { _ = "STUB: not implemented"; return }
 
 // profile responds with the pprof-formatted cpu profile.
 // Profiling lasts for duration specified in seconds GET parameter, or for 30 seconds if not specified.
-func profile(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	sec, err := strconv.ParseInt(r.FormValue("seconds"), 10, 64)
-	if sec <= 0 || err != nil {
-		sec = 30
-	}
+func profile(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-	if durationExceedsWriteTimeout(r, float64(sec)) {
-		serveError(w, http.StatusBadRequest, "profile duration exceeds server's WriteTimeout")
-		return
-	}
+// Set Content Type assuming StartCPUProfile will work,
+// because if it does it starts writing.
 
-	// Set Content Type assuming StartCPUProfile will work,
-	// because if it does it starts writing.
-	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("Content-Disposition", `attachment; filename="profile"`)
-	if err := pprof.StartCPUProfile(w); err != nil {
-		// StartCPUProfile failed, so no writes yet.
-		serveError(w, http.StatusInternalServerError,
-			fmt.Sprintf("Could not enable CPU profiling: %s", err))
-		return
-	}
-	sleep(w, time.Duration(sec)*time.Second)
-	pprof.StopCPUProfile()
-}
+// StartCPUProfile failed, so no writes yet.
 
 // tracer responds with the execution trace in binary form.
 // Tracing lasts for duration specified in seconds GET parameter, or for 1 second if not specified.
-func tracer(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	sec, err := strconv.ParseFloat(r.FormValue("seconds"), 64)
-	if sec <= 0 || err != nil {
-		sec = 1
-	}
+func tracer(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-	if durationExceedsWriteTimeout(r, sec) {
-		serveError(w, http.StatusBadRequest, "profile duration exceeds server's WriteTimeout")
-		return
-	}
+// Set Content Type assuming trace.Start will work,
+// because if it does it starts writing.
 
-	// Set Content Type assuming trace.Start will work,
-	// because if it does it starts writing.
-	w.Header().Set("Content-Type", "application/octet-stream")
-	w.Header().Set("Content-Disposition", `attachment; filename="trace"`)
-	if err := trace.Start(w); err != nil {
-		// trace.Start failed, so no writes yet.
-		serveError(w, http.StatusInternalServerError,
-			fmt.Sprintf("Could not enable tracing: %s", err))
-		return
-	}
-	sleep(w, time.Duration(sec*float64(time.Second)))
-	trace.Stop()
-}
+// trace.Start failed, so no writes yet.
 
 // symbol looks up the program counters listed in the request,
 // responding with a table mapping program counters to function names.
-func symbol(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+func symbol(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-	// We have to read the whole POST body before
-	// writing any output. Buffer the output here.
-	var buf bytes.Buffer
+// We have to read the whole POST body before
+// writing any output. Buffer the output here.
 
-	// We don't know how many symbols we have, but we
-	// do have symbol information. Pprof only cares whether
-	// this number is 0 (no symbols available) or > 0.
-	fmt.Fprintf(&buf, "num_symbols: 1\n")
+// We don't know how many symbols we have, but we
+// do have symbol information. Pprof only cares whether
+// this number is 0 (no symbols available) or > 0.
 
-	var b *bufio.Reader
-	if r.Method == "POST" {
-		b = bufio.NewReader(r.Body)
-	} else {
-		b = bufio.NewReader(strings.NewReader(r.URL.RawQuery))
-	}
+// trim +
 
-	for {
-		word, err := b.ReadSlice('+')
-		if err == nil {
-			word = word[0 : len(word)-1] // trim +
-		}
-		pc, _ := strconv.ParseUint(string(word), 0, 64)
-		if pc != 0 {
-			f := runtime.FuncForPC(uintptr(pc))
-			if f != nil {
-				fmt.Fprintf(&buf, "%#x %s\n", pc, f.Name())
-			}
-		}
-
-		// Wait until here to check for err; the last
-		// symbol will have an err because it doesn't end in +.
-		if err != nil {
-			if err != io.EOF {
-				fmt.Fprintf(&buf, "reading request: %v\n", err)
-			}
-			break
-		}
-	}
-
-	w.Write(buf.Bytes())
-}
+// Wait until here to check for err; the last
+// symbol will have an err because it doesn't end in +.
 
 type handler string
 
 func (name handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("X-Content-Type-Options", "nosniff")
-	p := pprof.Lookup(string(name))
-	if p == nil {
-		serveError(w, http.StatusNotFound, "Unknown profile")
-		return
-	}
-	gc, _ := strconv.Atoi(r.FormValue("gc"))
-	if name == "heap" && gc > 0 {
-		runtime.GC()
-	}
-	debug, _ := strconv.Atoi(r.FormValue("debug"))
-	if debug != 0 {
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	} else {
-		w.Header().Set("Content-Type", "application/octet-stream")
-		w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, name))
-	}
-
-	p.WriteTo(w, debug)
+	_ = "STUB: not implemented"
+	return
 }
 
 var profileDescriptions = map[string]string{
@@ -226,51 +87,9 @@ var profileDescriptions = map[string]string{
 // For example, "/heap" serves the "heap" profile.
 // Index responds to a request for "/" with an HTML page
 // listing the available profiles.
-func index(w http.ResponseWriter, r *http.Request) {
-	if strings.HasPrefix(r.URL.Path, RoutePrefix) {
-		name := strings.TrimLeft(strings.TrimPrefix(r.URL.Path, RoutePrefix), "/")
-		if name != "" {
-			handler(name).ServeHTTP(w, r)
-			return
-		}
-	}
+func index(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-	type profile struct {
-		Name  string
-		Href  string
-		Desc  string
-		Count int
-	}
-	var profiles []profile
-	for _, p := range pprof.Profiles() {
-		profiles = append(profiles, profile{
-			Name:  p.Name(),
-			Href:  p.Name() + "?debug=1",
-			Desc:  profileDescriptions[p.Name()],
-			Count: p.Count(),
-		})
-	}
-
-	// Adding other profiles exposed from within this package
-	for _, p := range []string{"cmdline", "profile", "trace"} {
-		profiles = append(profiles, profile{
-			Name: p,
-			Href: p,
-			Desc: profileDescriptions[p],
-		})
-	}
-
-	sort.Slice(profiles, func(i, j int) bool {
-		return profiles[i].Name < profiles[j].Name
-	})
-
-	if err := indexTmpl.Execute(w, map[string]interface{}{
-		"Prefix":   RoutePrefix,
-		"Profiles": profiles,
-	}); err != nil {
-		log.Print(err)
-	}
-}
+// Adding other profiles exposed from within this package
 
 var indexTmpl = template.Must(template.New("index").Parse(`<html>
 <head>

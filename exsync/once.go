@@ -5,7 +5,6 @@ package exsync
 
 import (
 	"sync"
-	"sync/atomic"
 	"unsafe"
 )
 
@@ -14,22 +13,24 @@ import (
 //
 // 以下是一个简单的示例：
 // var db Once
-// func DB() *mysql.Client{
-// 		return db.Do(f func() interface{}{
-// 			return mysql.NewClient(...)
-// 		}).(*mysql.Client)
-// }
+//
+//	func DB() *mysql.Client{
+//			return db.Do(f func() interface{}{
+//				return mysql.NewClient(...)
+//			}).(*mysql.Client)
+//	}
 //
 // 当希望处理错误，可以响应 []interface{} 或者 自定义 struct， 如果在服务或程序初始化阶段可以考虑 panic 来报告错误，如下是使用 []interface{} 的示例：
 // var db Once
-// func DB() (*mysql.Client, error){
-// 	res := db.Do(f func() interface{}{
-// 		c, err:=mysql.NewClient(...)
-// 		return []interface{}{c, err}
-// 	}).([]interface{})
 //
-// 	return res[0].(*mysql.Client), res[1].(error)
-// }
+//	func DB() (*mysql.Client, error){
+//		res := db.Do(f func() interface{}{
+//			c, err:=mysql.NewClient(...)
+//			return []interface{}{c, err}
+//		}).([]interface{})
+//
+//		return res[0].(*mysql.Client), res[1].(error)
+//	}
 //
 // 使用该方法需要一些取舍，它简单实用，性能无限接近 sync.Once。
 type Once struct {
@@ -45,7 +46,9 @@ type Once struct {
 
 // Do calls the function f if and only if Do is being called for the
 // first time for this instance of Once. In other words, given
-// 	var once Once
+//
+//	var once Once
+//
 // if once.Do(f) is called multiple times, only the first call will invoke f,
 // even if f has a different value in each invocation. A new instance of
 // Once is required for each function to execute.
@@ -53,30 +56,17 @@ type Once struct {
 // Do is intended for initialization that must be run exactly once. Since f
 // is niladic, it may be necessary to use a function literal to capture the
 // arguments to a function to be invoked by Do:
-// 	config.once.Do(func() { config.init(filename) })
+//
+//	config.once.Do(func() { config.init(filename) })
 //
 // Because no call to Do returns until the one call to f returns, if f causes
 // Do to be called, it will deadlock.
 //
 // If f panics, Do considers it to have returned; future calls of Do return
 // without calling f.
-//
-func (o *Once) Do(f func() interface{}) interface{} {
-	if atomic.LoadUint32(&o.done) == 0 {
-		o.doSlow(f)
-	}
+func (o *Once) Do(f func() interface{}) interface{} { _ = "STUB: not implemented"; return nil }
 
-	return o.v
-}
-
-func (o *Once) doSlow(f func() interface{}) {
-	o.m.Lock()
-	defer o.m.Unlock()
-	if o.done == 0 {
-		defer atomic.StoreUint32(&o.done, 1)
-		o.v = f()
-	}
-}
+func (o *Once) doSlow(f func() interface{}) { _ = "STUB: not implemented"; return }
 
 // OncePointer 性能方面略好于 Once，但不会有太大改善， 在某些场景下可以使用，更推荐使用 Once
 type OncePointer struct {
@@ -87,7 +77,9 @@ type OncePointer struct {
 
 // Do calls the function f if and only if Do is being called for the
 // first time for this instance of Once. In other words, given
-// 	var once Once
+//
+//	var once Once
+//
 // if once.Do(f) is called multiple times, only the first call will invoke f,
 // even if f has a different value in each invocation. A new instance of
 // Once is required for each function to execute.
@@ -95,27 +87,17 @@ type OncePointer struct {
 // Do is intended for initialization that must be run exactly once. Since f
 // is niladic, it may be necessary to use a function literal to capture the
 // arguments to a function to be invoked by Do:
-// 	config.once.Do(func() { config.init(filename) })
+//
+//	config.once.Do(func() { config.init(filename) })
 //
 // Because no call to Do returns until the one call to f returns, if f causes
 // Do to be called, it will deadlock.
 //
 // If f panics, Do considers it to have returned; future calls of Do return
 // without calling f.
-//
 func (o *OncePointer) Do(f func() unsafe.Pointer) unsafe.Pointer {
-	if atomic.LoadUint32(&o.done) == 0 {
-		o.doSlow(f)
-	}
-
-	return o.v
+	_ = "STUB: not implemented"
+	return *new(unsafe.Pointer)
 }
 
-func (o *OncePointer) doSlow(f func() unsafe.Pointer) {
-	o.m.Lock()
-	defer o.m.Unlock()
-	if o.done == 0 {
-		defer atomic.StoreUint32(&o.done, 1)
-		o.v = f()
-	}
-}
+func (o *OncePointer) doSlow(f func() unsafe.Pointer) { _ = "STUB: not implemented"; return }

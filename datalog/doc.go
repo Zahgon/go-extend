@@ -10,9 +10,12 @@ Record 作为一行记录或者一组数据，可以简化数据字段拼接过�
 使用示例：
 
 const (
+
 	LogVersion = "v1.0.0"
+
 )
 const (
+
 	LogVer = iota
 	LogTime
 	LogUid
@@ -20,26 +23,27 @@ const (
 	LogFriends
 
 	LogFieldNumber
+
 )
 
-func main() {
-	var w bytes.Buffer
-	pool := datalog.NewRecordPool(LogFieldNumber)
+	func main() {
+		var w bytes.Buffer
+		pool := datalog.NewRecordPool(LogFieldNumber)
 
-	r := pool.Get().(datalog.Record)
-	r[LogVer] = LogVersion
-	r[LogTime] = time.Now().Format("2006-01-02 15:04:05")
-	r[LogUid] = "Uid"
-	r[LogUserName] = "UserNmae"
+		r := pool.Get().(datalog.Record)
+		r[LogVer] = LogVersion
+		r[LogTime] = time.Now().Format("2006-01-02 15:04:05")
+		r[LogUid] = "Uid"
+		r[LogUserName] = "UserNmae"
 
-	data := r.Join(datalog.FieldSep, datalog.NewLine)
-	r.Clean()
-	pool.Put(r)
+		data := r.Join(datalog.FieldSep, datalog.NewLine)
+		r.Clean()
+		pool.Put(r)
 
-	if _, err := w.Write(data); err != nil {
-		panic(err)
+		if _, err := w.Write(data); err != nil {
+			panic(err)
+		}
 	}
-}
 
 这会输出：（因为分隔符是不可见字符，下面使用,代替字段分隔符，使用;\n代替换行符， 使用/代替数组字段分隔符，是-代替数组分隔符）
 
@@ -51,14 +55,16 @@ func main() {
 使用 pool 可以很好的利用内存，不会带来过多的内存分配，而且 Record 的每个字段值都是字符串，简单的赋值并不会带来太大的开销。
 使用 Record.Join 可以高效的连接一行日志记录，便于我们快速的写入的日志文件中。
 
-
 有时候也并非都是记录一些单一的值，比如上面 LogFriends 会记录当前记录相关的朋友信息，这可能是一组数据，
 datalog 也提供了一些简单的辅助函数，可以结合下面的实例实现：
 
 const (
+
 	LogVersion = "v1.0.0"
+
 )
 const (
+
 	LogVer = iota
 	LogTime
 	LogUid
@@ -66,51 +72,54 @@ const (
 	LogFriends
 
 	LogFieldNumber
+
 )
 
 const (
+
 	LogFriendUid = iota
 	LogFriendUserName
 
 	LogFriendFieldNumber
+
 )
 
-func main() {
-	var w bytes.Buffer
-	pool := datalog.NewRecordPool(LogFieldNumber)
-	frPool := datalog.NewRecordPool(LogFriendFieldNumber)
+	func main() {
+		var w bytes.Buffer
+		pool := datalog.NewRecordPool(LogFieldNumber)
+		frPool := datalog.NewRecordPool(LogFriendFieldNumber)
 
-	r := pool.Get().(datalog.Record)
-	r[LogVer] = LogVersion
-	r[LogTime] = time.Now().Format("2006-01-02 15:04:05")
-	r[LogUid] = "Uid"
-	r[LogUserName] = "UserNmae"
+		r := pool.Get().(datalog.Record)
+		r[LogVer] = LogVersion
+		r[LogTime] = time.Now().Format("2006-01-02 15:04:05")
+		r[LogUid] = "Uid"
+		r[LogUserName] = "UserNmae"
 
-	r[LogFriends] = GetLogFriends(rand.Intn(3), frPool)
-	data := r.Join(datalog.FieldSep, datalog.NewLine)
-	r.Clean()
-	pool.Put(r)
+		r[LogFriends] = GetLogFriends(rand.Intn(3), frPool)
+		data := r.Join(datalog.FieldSep, datalog.NewLine)
+		r.Clean()
+		pool.Put(r)
 
-	if _, err := w.Write(data); err != nil {
-		panic(err)
+		if _, err := w.Write(data); err != nil {
+			panic(err)
+		}
+
+		fmt.Println("'" + w.String() + "'")
 	}
 
-	fmt.Println("'" + w.String() + "'")
-}
+	func GetLogFriends(friendNum int, pool *sync.Pool) string {
+		fs := datalog.NewRecord(friendNum)
+		fr := pool.Get().(datalog.Record)
+		for i := 0; i < friendNum; i++ {
+			fr[LogFriendUid] = "FUid"
+			fr[LogFriendUserName] = "FUserName"
+			fs[i] = fr.ArrayFieldJoin(datalog.ArrayFieldSep, datalog.ArraySep)
+		}
+		fr.Clean()
+		pool.Put(fr)
 
-func GetLogFriends(friendNum int, pool *sync.Pool) string {
-	fs := datalog.NewRecord(friendNum)
-	fr := pool.Get().(datalog.Record)
-	for i := 0; i < friendNum; i++ {
-		fr[LogFriendUid] = "FUid"
-		fr[LogFriendUserName] = "FUserName"
-		fs[i] = fr.ArrayFieldJoin(datalog.ArrayFieldSep, datalog.ArraySep)
+		return fs.ArrayJoin(datalog.ArraySep)
 	}
-	fr.Clean()
-	pool.Put(fr)
-
-	return fs.ArrayJoin(datalog.ArraySep)
-}
 
 这会输出：（因为分隔符是不可见字符，下面使用,代替字段分隔符，使用;\n代替换行符， 使用/代替数组字段分隔符，是-代替数组分隔符）
 

@@ -30,20 +30,18 @@ Package expprof 这是从 net/http/pprof 包复制过来的，做了一些调整
 
 	log.Println(http.ListenAndServe("localhost:6060", nil))
 
-
 gin 使用示例：
 
-    expprof.RoutePrefix = "/debug/"
-	g := gin.Default()
-	g.GET(expprof.RoutePrefix+"*cmd", func(c *gin.Context) {
-		if !exnet.HasLocalIPddr(exnet.ClientIP(c.Request)) {
-			c.Status(http.StatusNotFound)
-			c.Abort()
-		}
-	}, gin.WrapF(expprof.ServeHTTP))
+	    expprof.RoutePrefix = "/debug/"
+		g := gin.Default()
+		g.GET(expprof.RoutePrefix+"*cmd", func(c *gin.Context) {
+			if !exnet.HasLocalIPddr(exnet.ClientIP(c.Request)) {
+				c.Status(http.StatusNotFound)
+				c.Abort()
+			}
+		}, gin.WrapF(expprof.ServeHTTP))
 
-	g.Run(":6060")
-
+		g.Run(":6060")
 
 Then use the pprof tool to look at the heap profile:
 

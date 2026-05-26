@@ -3,10 +3,6 @@
 
 package exutf8
 
-import (
-	"unicode/utf8"
-)
-
 const (
 	// t1 = 0x00 // 0000 0000
 	// tx = 0x80 // 1000 0000
@@ -84,80 +80,24 @@ var acceptRanges = [16]acceptRange{
 // RuneIndex 返回 p 中第 n 个字符的位置索引，可以通过索引位置截取 []byte
 // 如果 n 超过 p 中字符的数量，则第二个参数返回 false
 // 错误的或短的编码被当做宽度为一个字节的单一字符。
-func RuneIndex(p []byte, n int) (int, bool) {
-	var i int
-	for ; n > 0 && i < len(p); n-- {
-		if p[i] < utf8.RuneSelf {
-			// ASCII fast path
-			i++
-			continue
-		}
+func RuneIndex(p []byte, n int) (int, bool) { _ = "STUB: not implemented"; return 0, false }
 
-		x := first[p[i]]
-		if x == xx {
-			i++ // invalid.
-			continue
-		}
+// ASCII fast path
 
-		size := int(x & 7)
-		if i+size > len(p) {
-			i++ // Short or invalid.
-			continue
-		}
-		accept := acceptRanges[x>>4]
-		if c := p[i+1]; c < accept.lo || accept.hi < c {
-			size = 1
-		} else if size == 2 {
-		} else if c := p[i+2]; c < locb || hicb < c {
-			size = 1
-		} else if size == 3 {
-		} else if c := p[i+3]; c < locb || hicb < c {
-			size = 1
-		}
-		i += size
-	}
+// invalid.
 
-	return i, n <= 0
-}
+// Short or invalid.
 
 // RuneIndexInString 返回 s 中第 n 个字符的位置索引，可以通过索引位置截取字符串
 // 如果 n 超过 s 中字符的数量，则第二个参数返回 false
 // 错误的或短的编码被当做宽度为一个字节的单一字符。
-func RuneIndexInString(s string, n int) (int, bool) {
-	var i int
-	for ; n > 0 && i < len(s); n-- {
-		if s[i] < utf8.RuneSelf {
-			// ASCII fast path
-			i++
-			continue
-		}
+func RuneIndexInString(s string, n int) (int, bool) { _ = "STUB: not implemented"; return 0, false }
 
-		x := first[s[i]]
-		if x == xx {
-			i++ // invalid.
-			continue
-		}
+// ASCII fast path
 
-		size := int(x & 7)
-		if i+size > len(s) {
-			i++ // Short or invalid.
-			continue
-		}
-		accept := acceptRanges[x>>4]
-		if c := s[i+1]; c < accept.lo || accept.hi < c {
-			size = 1
-		} else if size == 2 {
-		} else if c := s[i+2]; c < locb || hicb < c {
-			size = 1
-		} else if size == 3 {
-		} else if c := s[i+3]; c < locb || hicb < c {
-			size = 1
-		}
-		i += size
-	}
+// invalid.
 
-	return i, n <= 0
-}
+// Short or invalid.
 
 // RuneSub 提供符文数量截取字节数组的方法，针对多字节字符安全高效的截取
 // 如果 start 是非负数，返回的字符串将从 string 的 start 位置开始，从 0 开始计算。例如，在字符串 “abcdef” 中，在位置 0 的字符是 “a”，位置 2 的字符串是 “c” 等等。
@@ -167,43 +107,7 @@ func RuneIndexInString(s string, n int) (int, bool) {
 // 如果提供了正数的 length，返回的字符串将从 start 处开始最多包括 length 个字符（取决于 string 的长度）。
 // 如果提供了负数的 length，那么 string 末尾处的 length 个字符将会被省略（若 start 是负数则从字符串尾部算起）。如果 start 不在这段文本中，那么将返回空字符串。
 // 如果提供了值为 0 的 length，返回的子字符串将从 start 位置开始直到字符串结尾。
-func RuneSub(p []byte, start, length int) []byte {
-	if len(p) == 0 {
-		return []byte{}
-	}
-
-	if start < 0 {
-		start = utf8.RuneCount(p) + start
-	}
-
-	if start < 0 {
-		return []byte{}
-	}
-
-	if start > 0 {
-		n, _ := RuneIndex(p, start)
-		p = p[n:]
-	}
-
-	if len(p) == 0 {
-		return []byte{}
-	}
-
-	if length == 0 {
-		return p
-	}
-
-	if length < 0 {
-		length = utf8.RuneCount(p) + length
-	}
-
-	if length <= 0 {
-		return []byte{}
-	}
-
-	n, _ := RuneIndex(p, length)
-	return p[:n]
-}
+func RuneSub(p []byte, start, length int) []byte { _ = "STUB: not implemented"; return nil }
 
 // RuneSubString 提供符文数量截取字符串的方法，针对多字节字符安全高效的截取
 // 如果 start 是非负数，返回的字符串将从 string 的 start 位置开始，从 0 开始计算。例如，在字符串 “abcdef” 中，在位置 0 的字符是 “a”，位置 2 的字符串是 “c” 等等。
@@ -213,40 +117,4 @@ func RuneSub(p []byte, start, length int) []byte {
 // 如果提供了正数的 length，返回的字符串将从 start 处开始最多包括 length 个字符（取决于 string 的长度）。
 // 如果提供了负数的 length，那么 string 末尾处的 length 个字符将会被省略（若 start 是负数则从字符串尾部算起）。如果 start 不在这段文本中，那么将返回空字符串。
 // 如果提供了值为 0 的 length，返回的子字符串将从 start 位置开始直到字符串结尾。
-func RuneSubString(s string, start, length int) string {
-	if s == "" {
-		return ""
-	}
-
-	if start < 0 {
-		start = utf8.RuneCountInString(s) + start
-	}
-
-	if start < 0 {
-		return ""
-	}
-
-	if start > 0 {
-		n, _ := RuneIndexInString(s, start)
-		s = s[n:]
-	}
-
-	if s == "" {
-		return ""
-	}
-
-	if length == 0 {
-		return s
-	}
-
-	if length < 0 {
-		length = utf8.RuneCountInString(s) + length
-	}
-
-	if length <= 0 {
-		return ""
-	}
-
-	n, _ := RuneIndexInString(s, length)
-	return s[:n]
-}
+func RuneSubString(s string, start, length int) string { _ = "STUB: not implemented"; return "" }

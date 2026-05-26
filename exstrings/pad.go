@@ -3,8 +3,6 @@
 
 package exstrings
 
-import "github.com/thinkeridea/go-extend/exbytes"
-
 const (
 	// PadLeft 在左侧填充字符串为指定长度。
 	PadLeft = iota
@@ -17,13 +15,7 @@ const (
 )
 
 // repeat 重复字符串到指定长度, []byte必须有充足的容量。
-func repeat(b []byte, pad string, padLen int) {
-	bp := copy(b[:padLen], pad)
-	for bp < padLen {
-		copy(b[bp:padLen], b[:bp])
-		bp *= 2
-	}
-}
+func repeat(b []byte, pad string, padLen int) { _ = "STUB: not implemented"; return }
 
 /*
 Pad 使用另一个字符串填充字符串为指定长度。
@@ -33,74 +25,17 @@ Pad 使用另一个字符串填充字符串为指定长度。
 
 在两边填充字符串为指定长度，如果补充长度是奇数，右边的字符会更多一些。
 */
-func Pad(s, pad string, c, falg int) string {
-	padLen := c - len(s)
-	if padLen <= 0 {
-		return s
-	}
-
-	b := make([]byte, c)
-	switch falg {
-	case PadLeft:
-		repeat(b, pad, padLen)
-		copy(b[padLen:], s)
-	case PadRight:
-		l := copy(b, s)
-		repeat(b[l:], pad, padLen)
-	case PadBoth:
-		repeat(b, pad, padLen/2)
-		l := copy(b[padLen/2:], s)
-		l += padLen / 2
-		repeat(b[l:], pad, c-l)
-	}
-
-	return exbytes.ToString(b)
-}
+func Pad(s, pad string, c, falg int) string { _ = "STUB: not implemented"; return "" }
 
 // LeftPad 使用另一个字符串从左端填充字符串为指定长度。
-func LeftPad(s, pad string, c int) string {
-	padLen := c - len(s)
-	if padLen <= 0 {
-		return s
-	}
-
-	b := make([]byte, c)
-	repeat(b, pad, padLen)
-	copy(b[padLen:], s)
-
-	return exbytes.ToString(b)
-}
+func LeftPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }
 
 // RightPad 使用另一个字符串从右端填充字符串为指定长度。
-func RightPad(s, pad string, c int) string {
-	padLen := c - len(s)
-	if padLen <= 0 {
-		return s
-	}
-
-	b := make([]byte, c)
-	l := copy(b, s)
-	repeat(b[l:], pad, padLen)
-
-	return exbytes.ToString(b)
-}
+func RightPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }
 
 // BothPad 使用另一个字符串从两端填充字符串为指定长度，
 // 如果补充长度是奇数，右边的字符会更多一些。
-func BothPad(s, pad string, c int) string {
-	padLen := c - len(s)
-	if padLen <= 0 {
-		return s
-	}
-
-	b := make([]byte, c)
-	repeat(b, pad, padLen/2)
-	l := copy(b[padLen/2:], s)
-	l += padLen / 2
-	repeat(b[l:], pad, c-l)
-
-	return exbytes.ToString(b)
-}
+func BothPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }
 
 /*
 UnsafePad 使用另一个字符串填充字符串为指定长度。
@@ -114,31 +49,23 @@ UnsafePad 使用另一个字符串填充字符串为指定长度。
 
 Deprecated: 不在使用 Unsafe 前缀
 */
-func UnsafePad(s, pad string, c, falg int) string {
-	return Pad(s, pad, c, falg)
-}
+func UnsafePad(s, pad string, c, falg int) string { _ = "STUB: not implemented"; return "" }
 
 // UnsafeLeftPad 使用另一个字符串从左端填充字符串为指定长度。
 //
 // 该函数使用 unsafe 包转换数据类型，降低内存分配。
 // Deprecated: 不在使用 Unsafe 前缀
-func UnsafeLeftPad(s, pad string, c int) string {
-	return LeftPad(s, pad, c)
-}
+func UnsafeLeftPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }
 
 // UnsafeRightPad 使用另一个字符串从右端填充字符串为指定长度。
 //
 // 该函数使用 unsafe 包转换数据类型，降低内存分配。
 // Deprecated: 不在使用 Unsafe 前缀
-func UnsafeRightPad(s, pad string, c int) string {
-	return RightPad(s, pad, c)
-}
+func UnsafeRightPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }
 
 // UnsafeBothPad 使用另一个字符串从两端填充字符串为指定长度，
 // 如果补充长度是奇数，右边的字符会更多一些。
 //
 // 该函数使用 unsafe 包转换数据类型，降低内存分配。
 // Deprecated: 不在使用 Unsafe 前缀
-func UnsafeBothPad(s, pad string, c int) string {
-	return BothPad(s, pad, c)
-}
+func UnsafeBothPad(s, pad string, c int) string { _ = "STUB: not implemented"; return "" }

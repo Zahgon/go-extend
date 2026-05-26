@@ -3,10 +3,6 @@
 
 package errno
 
-import (
-	"fmt"
-)
-
 // WrapErrno 对 Errno 进行扩展
 // 支持错误信息、描述信息、错误消息格式化
 type WrapErrno interface {
@@ -75,136 +71,91 @@ func (w *wrap) init(err Errno) WrapErrno {
 
 // WrapErr 包装一个 error，返回新的 WrapErrno
 // 使用 fmt %w 标识实现多次包装
-func (w *wrap) WrapErr(err error) WrapErrno {
-	return (&wrap{}).init(w).Err(err)
-}
+func (w *wrap) WrapErr(err error) WrapErrno { _ = "STUB: not implemented"; return *new(WrapErrno) }
 
 // WrapComment 包装一个评论，返回新的 WrapErrno
 // 这会覆盖旧 WrapErrno 中的评论信息，但不会修改旧 WrapErrno
 func (w *wrap) WrapComment(comment string) WrapErrno {
-	return (&wrap{}).init(w).Comment(comment)
+	_ = "STUB: not implemented"
+	return *new(WrapErrno)
 }
 
 // WrapFormat 包装错误消息文本格式化参数，返回新的 WrapErrno
 // 在定义 Errno 错误消息文本时，可以使用 fmt 格式化标识，通过 WrapFormat 可以包装 fmt 格式化参数
 // 这会覆盖旧 WrapErrno 中的格式化参数，但不会修改旧 WrapErrno
 func (w *wrap) WrapFormat(a ...interface{}) WrapErrno {
-	return (&wrap{}).init(w).Format(a...)
+	_ = "STUB: not implemented"
+	return *new(WrapErrno)
 }
 
 // Err 使用 fmt %w 标识来包装现有错误，返回调用者自身
 // 这不会产生一个新的 WrapErrno， 但会修改包装的 error 数据，并使旧的 error 数据不丢失
-func (w *wrap) Err(err error) WrapErrno {
-	w.err = w.err.Wrap(err)
-	return w
-}
+func (w *wrap) Err(err error) WrapErrno { _ = "STUB: not implemented"; return *new(WrapErrno) }
 
 // Comment 设置评论信息，返回调用者自身
 // 这不会产生一个新的 WrapErrno，但是会覆盖评论信息
-func (w *wrap) Comment(comment string) WrapErrno {
-	w.comment = comment
-	return w
-}
+func (w *wrap) Comment(comment string) WrapErrno { _ = "STUB: not implemented"; return *new(WrapErrno) }
 
 // Format 设置错误消息文本格式化参数，返回调用者自身
 // 这不会产生一个新的 WrapErrno，但是会覆盖错误消息文本格式化参数
 func (w *wrap) Format(a ...interface{}) WrapErrno {
-	w.format = a
-	return w
+	_ = "STUB: not implemented"
+	return *
+
+	// Error error 接口实现，格式化 WrapErrno 信息
+	new(WrapErrno)
 }
 
-// Error error 接口实现，格式化 WrapErrno 信息
-func (w *wrap) Error() string {
-	message := w.message
-	if w.format != nil {
-		message = fmt.Sprintf(message, w.format...)
-	}
-
-	format := fmt.Sprintf("Error - code: %d, message: %s", w.code, message)
-	if w.comment != "" {
-		format += ", comment: " + w.comment
-	}
-
-	if w.err != nil {
-		msg := w.err.Error()
-		if msg != "" {
-			format += ", error: " + msg
-		}
-	}
-
-	return format
-}
+func (w *wrap) Error() string { _ = "STUB: not implemented"; return "" }
 
 // Message 返回错误消息文本及评论信息
 // 如果设置了 format 参数信息，将对错误消息文本进行 fmt 格式化
 // 如果设置了评论信息返回格式化文本 `message: comment`
-func (w *wrap) Message() string {
-	message := w.message
-	if w.format != nil {
-		message = fmt.Sprintf(message, w.format...)
-	}
-
-	if w.comment == "" {
-		return message
-	}
-
-	if w.message == "" {
-		return w.comment
-	}
-
-	return fmt.Sprintf("%s: %s", message, w.comment)
-}
+func (w *wrap) Message() string { _ = "STUB: not implemented"; return "" }
 
 // Unwrap 返回 WrapErrno 中包装的错误对象
 // 这并不是 errors 中的 Unwrap 接口实现，而且用来获取 WrapErrno 中绑定的错误
 // 如果需要判断是否包含某个错误请使用 errors.Is
 // 如果判断是否包含的某种类型的错误，请使用 errors.As
-func (w *wrap) Unwrap() error {
-	if w == nil {
-		return nil
-	}
-	return w.err
-}
+func (w *wrap) Unwrap() error { _ = "STUB: not implemented"; return nil }
 
 // Is 这是 errors.Is 接口实现，可以通过 errors.Is 函数判断 WrapErrno 是否包含某个具体的错误
 // 更详细的细节请浏览 errors.Is 文档
-func (w *wrap) Is(target error) bool {
-	if w == nil {
-		return false
-	}
-	return w.err.Is(target)
-}
+func (w *wrap) Is(target error) bool { _ = "STUB: not implemented"; return false }
 
 // As 这是 errors.As 接口实现，可以通过 errors.As 函数判断 WrapErrno 是否包含某个类型的错误，并把发现的第一个错误赋值给 target
 // 更详细的细节请浏览 errors.As 文档
-func (w *wrap) As(target interface{}) bool {
-	if w == nil {
-		return false
-	}
-	return w.err.As(target)
-}
+func (w *wrap) As(target interface{}) bool { _ = "STUB: not implemented"; return false }
 
 // Wrap 转换 Errno 为 WrapErrno，返回一个新的 WrapErrno
 // 即使 Errno 为 WrapErrno 也会得到一个新的 WrapErrno
 func Wrap(e Errno) WrapErrno {
-	return (&wrap{}).init(e)
+	_ = "STUB: not implemented"
+	return *
+
+	// WrapErr 包装一个 error，返回一个新的 WrapErrno
+	// 使用 fmt %w 标识实现多次包装
+	new(WrapErrno)
 }
 
-// WrapErr 包装一个 error，返回一个新的 WrapErrno
-// 使用 fmt %w 标识实现多次包装
 func WrapErr(e Errno, err error) WrapErrno {
-	return Wrap(e).Err(err)
+	_ = "STUB: not implemented"
+	return *
+
+	// WrapComment 包装一个评论，返回新的 WrapErrno
+	// 这会覆盖旧 WrapErrno 中的评论信息，但不会修改旧 WrapErrno
+	new(WrapErrno)
 }
 
-// WrapComment 包装一个评论，返回新的 WrapErrno
-// 这会覆盖旧 WrapErrno 中的评论信息，但不会修改旧 WrapErrno
 func WrapComment(e Errno, comment string) WrapErrno {
-	return Wrap(e).Comment(comment)
+	_ = "STUB: not implemented"
+	return *new(WrapErrno)
 }
 
 // WrapFormat 包装错误消息文本格式化参数，返回新的 WrapErrno
 // 在定义 Errno 错误消息文本时，可以使用 fmt 格式化标识，通过 WrapFormat 可以包装 fmt 格式化参数
 // 这会覆盖旧 WrapErrno 中的格式化参数，但不会修改旧 WrapErrno
 func WrapFormat(e Errno, a ...interface{}) WrapErrno {
-	return Wrap(e).Format(a...)
+	_ = "STUB: not implemented"
+	return *new(WrapErrno)
 }

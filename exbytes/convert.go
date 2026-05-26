@@ -3,8 +3,6 @@
 
 package exbytes
 
-import "unsafe"
-
 // ToString 把 []byte 转换为 string 没有多余的内存开销。
 //
 // 使用该方法需要了解到 []byte 将和 string 公用一块内存， 修改 []byte 的数据将导致 string 发生变化，
@@ -18,6 +16,4 @@ import "unsafe"
 // 尽快的消耗掉 string 是个好主意， 也可以遗忘掉 []byte 后面不在使用这个， 而只使用 string。
 //
 // 比较好的例子是 exstrings.UnsafePad 系列函数，在函数内部使用 []byte 作为字符串缓冲区，返回字符串通过该方法转换。
-func ToString(s []byte) string {
-	return *(*string)(unsafe.Pointer(&s))
-}
+func ToString(s []byte) string { _ = "STUB: not implemented"; return "" }
